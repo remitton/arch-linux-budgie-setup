@@ -1,0 +1,13 @@
+# Official-repository packages added to Archiso's standard releng profile.
+xorg
+lightdm
+lightdm-gtk-greeter
+budgie-desktop
+nautilus
+gnome-terminal
+gnome-calculator
+libreoffice-fresh
+cheese
+mousepad
+papirus-icon-theme
+mpv

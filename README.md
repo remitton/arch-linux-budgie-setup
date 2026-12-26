@@ -1,64 +1,40 @@
-# Arch Linux Budgie Setup
+# VeltOS-inspired Arch Linux
 
-A reproducible starting point for setting up an Arch Linux desktop with Budgie, common desktop applications, and Numix/Paper theming. This repository currently contains setup documentation; it is **not yet a pacman binary repository**.
+This repository is a starting point for a modern, VeltOS-inspired Arch desktop. It combines a maintained Budgie application set with an Archiso build script. It is not an official VeltOS project, a custom pacman repository, or a finished graphical installer.
 
-## Install the desktop and applications
+## Install on an existing Arch system
 
-Update the system and install packages available from your enabled official repositories:
+Install the maintained packages from the official Arch repositories:
 
 ```sh
 sudo pacman -Syu --needed \
   xorg lightdm lightdm-gtk-greeter budgie-desktop \
-  nautilus gnome-terminal gnome-calculator totem \
-  libreoffice-fresh cheese mousepad numix-gtk-theme
-```
-
-Enable LightDM so it starts at boot:
-
-```sh
+  nautilus gnome-terminal gnome-calculator \
+  libreoffice-fresh cheese mousepad papirus-icon-theme mpv
 sudo systemctl enable lightdm.service
 ```
 
-Reboot to start the graphical login. If pacman reports that a package is unavailable, check that your mirror list and enabled repositories are current; some packages may instead be AUR packages.
+Reboot to start the graphical login. Budgie uses some GNOME components; do not remove dependencies simply because they have GNOME in their name.
 
-## Install AUR packages
+Vivaldi is distributed separately through the AUR, not the official repositories. Build it with an AUR helper such as `yay` after installing `git` and `base-devel`. The AUR packages and older Numix/Paper themes are intentionally not included in the ISO package list.
 
-Install the tools needed to build AUR packages, then build `yay` as a regular user (do not run `makepkg` as root):
+## Build a bootable ISO
 
-```sh
-sudo pacman -S --needed git base-devel
-git clone https://aur.archlinux.org/yay.git
-cd yay
-makepkg -si
-cd ..
-```
+The build uses Archiso's official `releng` profile as its base, preserving the standard Arch live environment and `archinstall`, then adds the desktop/application packages in [`iso/packages.x86_64`](iso/packages.x86_64). This first build is a bootable Arch live ISO with the Budgie packages installed; it does **not** yet automatically start a Budgie live session or provide a graphical installer. `archinstall` is the included installer and is text-based.
 
-`git clone https://archlinux.org` is not the correct way to obtain `yay`; clone its AUR package repository as shown above. The `yay` build directory can be removed manually after installation if desired.
-
-Install Vivaldi and the AUR theme packages:
+Build on an up-to-date Arch Linux machine (or Arch VM):
 
 ```sh
-yay -S vivaldi numix-circle-icon-theme-git numix-icon-theme-git \
-  paper-gtk-theme-git paper-icon-theme-git
+sudo pacman -Syu --needed archiso
+git clone https://github.com/remitton/arch-linux-budgie-setup.git
+cd arch-linux-budgie-setup
+sudo ./iso/build.sh
 ```
 
-If building `paper-gtk-theme-git` fails because `automake` is missing, install it and retry:
+The ISO is written to `out/`. Test it in a virtual machine before trying it on physical hardware. Building requires a working Archiso environment and an internet connection; this repository does not store ISO images.
 
-```sh
-sudo pacman -S --needed automake
-yay -S paper-gtk-theme-git
-```
+## Next steps toward a VeltOS-style installer
 
-## Icons
+The package selection is only the first layer. A complete desktop live ISO needs live-user/session configuration and a graphical installer such as Calamares, including distribution-specific installer settings. A true VeltOS recreation also needs research into VeltOS's original apps, defaults, and visual design; this project currently provides a modern Budgie-based starting point rather than claiming an exact recreation.
 
-If `paper-icon-theme-git` is missing icons in newer GTK applications, try the actively maintained Papirus theme from the official repositories:
-
-```sh
-sudo pacman -S --needed papirus-icon-theme
-```
-
-## Future: custom pacman repository
-
-The goal is to explore integrating a custom package repository with an Arch-based distribution. This GitHub repository is only the project source/documentation so far. A usable pacman repository will also need package build recipes, built package archives, a generated repository database, package-signing keys and signatures, and a stable place to publish those files. Clients then need a repository section in `/etc/pacman.conf` and the appropriate signing-key trust configuration. Do not add a pacman repository entry for this GitHub source repository as-is.
-
-The package list above installs existing Arch/AUR packages; it does not repackage or redistribute them. The custom repository design and publishing workflow can be added as a separate next step once the target Arch-based distribution and hosting approach are chosen.
+Vivaldi and other AUR packages cannot be added to the Archiso package list directly. They need to be built and safely integrated separately before they can be installed into the ISO.
